@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year Countdown</title>
+  <style>
+    /* Body */
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background-color: #1d1d1d;
+      color: white;
+      margin: 0;
+      background-image: url('https://images.unsplash.com/photo-1496070497366-506a570a6a68'); /* Starry Night Sky */
+      background-size: cover;
+      background-position: center;
+      animation: starAnimation 3s infinite;
+    }
+
+    /* Star Animation (Twinkling effect) */
+    @keyframes starAnimation {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: 2rem;
+      color: white;
+    }
+
+    /* Input & Button */
+    #nameInput {
+      text-align: center;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      margin: 10px;
+      font-size: 1.2rem;
+      border: 2px solid #fff;
+      border-radius: 5px;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    /* Countdown Text */
+    #countdown {
+      font-size: 2rem;
+      margin-top: 20px;
+      text-align: center;
+      display: none;
+    }
+
+    /* Message Popups */
+    #messageContainer {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .message {
+      display: none;
+      margin-top: 10px;
+      font-size: 1.2rem;
+      opacity: 0;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    /* Fireworks CSS */
+    .fireworks {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: none;
+    }
+
+    .firework {
+      position: absolute;
+      background: #ff4747;
+      border-radius: 50%;
+      animation: explosion 1s ease-out forwards;
+    }
+
+    @keyframes explosion {
+      0% {
+        width: 10px;
+        height: 10px;
+        opacity: 1;
+      }
+      100% {
+        width: 100px;
+        height: 100px;
+        opacity: 0;
+        transform: translateX(100px) translateY(-100px);
+      }
+    }
+
+    @keyframes fadeIn {
+      0% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Only</h1>
+
+  <div id="nameInput">
+    <label for="username">What is your name?</label><br>
+    <input type="text" id="username" placeholder="Enter your name"><br>
+    <button onclick="startCountdown()">Start Countdown</button>
+  </div>
+
+  <div id="countdown" style="display:none">
+    <p id="timeRemaining"></p>
+    <p id="toNewYear" style="display:none">to New Year 🎊🎉</p>
+  </div>
+
+  <!-- Messages Container -->
+  <div id="messageContainer" style="display: none;">
+    <div id="message1" class="message"></div>
+    <div id="message2" class="message"></div>
+    <div id="message3" class="message"></div>
+    <div id="message4" class="message"></div>
+    <div id="message5" class="message"></div>
+    <div id="message6" class="message"></div>
+    <div id="message7" class="message"></div>
+    <div id="message8" class="message"></div>
+    <div id="message9" class="message"></div>
+    <div id="message10" class="message"></div>
+  </div>
+
+  <div id="finalMessage" style="display:none"></div>
+
+  <!-- Fireworks Container -->
+  <div id="fireworks" class="fireworks"></div>
+
+  <script>
+    // Function to start the countdown and handle user input
+    function startCountdown() {
+      const name = document.getElementById('username').value;
+      if (name === "") {
+        alert("Please enter your name!");
+        return;
+      }
+
+      // Hide the name input and show countdown
+      document.getElementById('nameInput').style.display = 'none';
+      document.getElementById('countdown').style.display = 'block';
+      document.getElementById('messageContainer').style.display = 'block';
+
+      // Set the next New Year's Eve date (January 1st next year at midnight in EAT)
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const newYearDate = new Date(`${currentYear + 1}-01-01T00:00:00+03:00`); // EAT time zone (UTC+3)
+      
+      // Update the countdown every second
+      const interval = setInterval(function() {
+        const currentTime = new Date();
+        const timeRemaining = newYearDate - currentTime;
+
+        if (timeRemaining <= 0) {
+          // If time is up, stop the countdown
+          clearInterval(interval);
+          document.getElementById('countdown').style.display = 'none';
+          document.getElementById('toNewYear').style.display = 'none';
+          document.getElementById('finalMessage').innerHTML = `Happy New Year, ${name}! 🎉🎉`;
+          document.getElementById('finalMessage').style.display = 'block';
+
+          // Show fireworks after New Year arrives
+          showFireworks();
+        } else {
+          // Calculate remaining time in hours, minutes, and seconds
+          const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+          const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+
+          // Display the remaining time as plain text
+          document.getElementById('timeRemaining').innerHTML = `${hours}h ${minutes}m ${seconds}s`;
+        }
+      }, 1000);
+
+      // Show messages every 5 seconds, vanish for 1 second, and then show the next one
+      const messages = [
+        `You're one of my favorite people I've ever met, ${name}! ❤️`,
+        `I hope this is just the beginning of our lifelong journey. 🌱`,
+        `Your smile brightens every room you walk into! 😁`,
+        `I’m so grateful for our friendship. 🌟`,
+        `Here’s to many more adventures together! 🏞️`,
+        `You make life more beautiful just by being in it. 💫`,
+        `You inspire me to be the best version of myself. ✨`,
+        `I'm not lucky to have you, I am blessed. 🌚💖`,
+        `May our memories last a lifetime. 📸`,
+        `I can’t wait to see what the future holds for us! 🌏`
+      ];
+
+      let messageIndex = 0;
+
+      function showNextMessage() {
+        const messageElement = document.getElementById(`message${messageIndex + 1}`);
+        messageElement.innerText = messages[messageIndex];
+        messageElement.style.display = 'block';
+        messageElement.style.opacity = 1;
+
+        setTimeout(() => {
+          // Hide the message after 5 seconds
+          messageElement.style.display = 'none';
+          messageElement.style.opacity = 0;
+          messageIndex++;
+
+          if (messageIndex < messages.length) {
+            // Wait for 1 second before showing the next message
+            setTimeout(showNextMessage, 1000);
+          } else {
+            // Reset messageIndex to 0 to restart the loop
+            messageIndex = 0;
+            setTimeout(showNextMessage, 1000); // Restart the loop after a 1-second break
+          }
+        }, 5000); // Show message for 5 seconds
+      }
+
+      showNextMessage(); // Start showing messages
+    }
+
+    // Function to show fireworks
+    function showFireworks() {
+      const fireworksContainer = document.getElementById('fireworks');
+      fireworksContainer.style.display = 'block';
+
+      // Create multiple fireworks
+      for (let i = 0; i < 5; i++) {
+        createFirework();
+      }
+    }
+
+    // Function to create individual firework
+    function createFirework() {
+      const firework = document.createElement('div');
+      firework.classList.add('firework');
+      firework.style.top = `${Math.random() * 100}%`;
+      firework.style.left = `${Math.random() * 100}%`;
+      firework.style.animationDuration = `${Math.random() * 2 + 1}s`;
+
+      document.getElementById('fireworks').appendChild(firework);
+
+      // Remove firework after animation ends
+      setTimeout(() => {
+        firework.remove();
+      }, 2000);
+    }
+  </script>
+
+</body>
+</html>
